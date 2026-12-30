@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘 하루 일과</title>
+<meta name="claude:search" content="하루 일과를 가게 메뉴처럼 골라 담고 주문서에서 체크하는 일과표 페이지. 주황색 셔터가 열리는 가게 그림, 메뉴판, 영수증 모양의 할 일 목록, 하루 마감 메모가 있다. 데일리 플래너, 투두 리스트, 체크리스트.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--or:#ff5e10;--deep:#c43c00;--ink:#1a1a1c;--peach:#ffd3bd;--paper:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;color-scheme:light;background:var(--or);color:var(--ink);font:16px/1.55 Pretendard,"Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3{font-family:"Black Han Sans",Pretendard,"Malgun Gothic",sans-serif;font-weight:400;line-height:1.08;margin:0}
+h2{font-size:clamp(34px,5vw,52px)}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:8px;padding:8px 16px;font-weight:700}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.band{padding:clamp(48px,6vw,88px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+
+/* 가게 간판 */
+header{padding:18px max(5vw,16px) 24px;background:linear-gradient(#ff7430,var(--or));box-shadow:inset 0 -10px 0 var(--deep)}
+header .in{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(44px,8vw,84px)}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+nav a{color:inherit;font-weight:700;text-decoration:none;min-height:44px;display:flex;align-items:center}
+nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.shop{position:relative;height:clamp(400px,62vh,620px);overflow:hidden;background:#5a1d06}
+.shop svg{position:absolute;inset:0;width:100%;height:100%}
+.shutter{position:absolute;inset:0;transform:translateY(-87%);background:repeating-linear-gradient(#ff8142 0 3px,#ff6317 5px 36px,#d94600 42px,#6e1f00 45px 47px);box-shadow:0 12px 24px #0007;animation:open 1.5s .25s cubic-bezier(.6,0,.2,1) backwards}
+.shutter::after{content:"";position:absolute;left:50%;bottom:12px;width:120px;height:24px;margin-left:-60px;border-radius:14px;background:#7a2400;box-shadow:0 0 0 7px #ff7a38,0 0 0 9px #b83800}
+@keyframes open{from{transform:none}}
+.now{position:absolute;left:max(5vw,16px);bottom:22px;max-width:min(420px,calc(100% - 32px));background:var(--ink);color:#fff;padding:14px 20px;border-radius:6px;transform:rotate(-1.5deg);box-shadow:0 8px 0 #0004}
+.now b{display:block;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+.now span{color:var(--peach)}
+
+/* 메뉴판 */
+#menu{background:var(--ink);color:#fff}
+#menu :focus-visible{outline-color:#fff}
+.lead{margin-top:12px;max-width:60ch}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px 48px;margin-top:40px}
+.board h3{font-size:28px;color:#ff8a52;padding-bottom:8px;border-bottom:3px solid}
+.board button{display:flex;width:100%;align-items:baseline;gap:10px;background:none;padding:10px 4px;font-weight:500;text-align:left;border-radius:4px}
+.board button i{flex:1;border-bottom:2px dotted #777}
+.board button:hover{background:var(--or);color:var(--ink)}
+.board .in-order::before{content:"담음";background:var(--or);color:var(--ink);font-size:13px;font-weight:700;padding:1px 7px;border-radius:4px}
+
+/* 주문서 */
+#order{background:var(--peach)}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,72px);align-items:start}
+.day{display:flex;align-items:center;gap:8px;margin-top:20px}
+.day strong{font-size:18px;text-align:center;flex:0 1 190px}
+.dark{background:var(--ink);color:#fff}.dark:hover{background:#3a3a3e}
+.pct{font:clamp(72px,11vw,128px)/1 "Black Han Sans",sans-serif;color:var(--deep);margin-top:24px}
+.bar{height:14px;background:#fff;border-radius:7px;overflow:hidden;margin:4px 0 10px}
+.bar div{height:100%;width:0;background:var(--or);transition:width .3s}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+form label{font-weight:700;font-size:14px}
+form .w{grid-column:1/-1}
+form input{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;background:#fff;border:2px solid var(--ink);border-radius:8px;font-weight:500;font-size:16px}
+.slip{background:var(--paper);padding:32px clamp(16px,3vw,36px) 44px;filter:drop-shadow(0 10px 0 #e79a76);--z:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/20px 100%;-webkit-mask:var(--z);mask:var(--z)}
+.wrap{filter:drop-shadow(0 8px 0 #e39570)}
+.slip{filter:none}
+.slip h3{font-size:30px;text-align:center;padding-bottom:16px;border-bottom:2px dashed var(--ink)}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:44px minmax(0,1fr) 132px 84px 44px;align-items:center;border-bottom:1px solid #ddd;padding:6px 0}
+li.cur{background:#fff0e8}
+li input{border:0;background:none;height:44px;width:100%;padding:0 6px;border-radius:6px;font-size:16px}
+li input:hover{background:#0000000a}
+li .n{font-weight:700;text-overflow:ellipsis}
+li input[type=checkbox]{width:26px;height:26px;margin:0 9px;accent-color:var(--or);cursor:pointer}
+li.done .n{text-decoration:line-through;text-decoration-color:var(--or);text-decoration-thickness:3px;color:#666}
+.mn{display:flex;align-items:center}.mn input{text-align:right;appearance:textfield}.mn input::-webkit-inner-spin-button{display:none}
+li button{padding:0;background:none;font-size:22px;font-weight:400;color:#666}
+li button:hover{color:var(--deep)}
+.sum{display:flex;justify-content:space-between;font-size:20px;font-weight:800;padding-top:16px}
+.empty{padding:40px 0;text-align:center}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.line{background:none;box-shadow:inset 0 0 0 2px var(--ink)}.line:hover{background:#fff}
+.hint{font-size:14px;margin-top:12px}
+
+/* 마감 */
+#close{background:repeating-linear-gradient(#ff7a38 0 3px,var(--or) 5px 58px,#e04c04 64px,#a83300 67px 69px)}
+#close .cols{align-items:center}
+#close .say{background:var(--or);padding:24px;border-radius:8px}
+.note{background:#fff;padding:24px;transform:rotate(1.2deg);box-shadow:0 10px 0 #0003}
+.note label{font-weight:800;font-size:18px}
+.note textarea{display:block;width:100%;min-height:170px;margin-top:10px;border:0;padding:0;resize:vertical;font-size:17px;line-height:34px;background:repeating-linear-gradient(#0000 0 33px,#ddd 33px 34px) local}
+footer{background:var(--ink);color:#fff;padding:28px max(5vw,16px)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;padding:8px 10px 8px 18px;border-radius:10px;box-shadow:0 0 0 2px #fff;max-width:calc(100% - 32px);z-index:5}
+#toast[hidden],#undo[hidden]{display:none}
+#undo{background:var(--or);color:var(--ink);flex:none}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){li{grid-template-columns:44px minmax(0,1fr) 84px 44px}li .n{grid-column:2/4}li button{grid-column:4;grid-row:1}li .t{grid-column:2}li .mn{grid-column:3}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>오늘 하루 일과</h1>
+  <nav aria-label="페이지 이동"><a href="#menu">메뉴판</a><a href="#order">오늘의 주문서</a><a href="#close">하루 마감</a></nav>
+</div></header>
+
+<main>
+<div class="shop">
+  <svg viewBox="0 0 1200 620" preserveAspectRatio="xMidYMax slice" role="img" aria-label="커피와 포장 봉투가 놓인 가게 카운터, 창밖에는 지금 시간의 하늘">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1"><stop id="s1"/><stop id="s2" offset="1"/></linearGradient>
+      <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#8f2f0a"/><stop offset="1" stop-color="#c94a12"/></linearGradient>
+      <linearGradient id="cup" x2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#fbe9df"/><stop offset="1" stop-color="#dcae96"/></linearGradient>
+      <clipPath id="win"><rect x="440" y="120" width="320" height="270" rx="8"/></clipPath>
+    </defs>
+    <path fill="url(#wall)" d="M0 0h1200v620H0z"/>
+    <!-- 창문 -->
+    <rect x="424" y="104" width="352" height="302" rx="14" fill="#ffe3d3"/>
+    <g clip-path="url(#win)">
+      <path fill="url(#sky)" d="M440 120h320v270H440z"/>
+      <circle id="sun" r="30"/>
+      <path id="far" d="M440 330q50-40 100-14t90-22 130 20v90H440z"/>
+      <path id="near" d="M440 390v-50h36v-34h44v50h26v-72h50v60h30v-28h44v44h28v-62h42v92z"/>
+      <g id="lit" fill="#ffd87a"><path d="M486 320h9v10h-9zM503 336h9v10h-9zM556 298h10v10h-10zM576 298h10v10h-10zM556 322h10v10h-10zM636 330h9v10h-9zM708 312h9v10h-9zM724 332h9v10h-9z"/></g>
+    </g>
+    <path d="M594 120h12v270h-12zM424 396h352v18H424z" fill="#ffe3d3"/><path d="M424 414h352v8H424z" fill="#7a2606"/>
+    <!-- 시계 -->
+    <circle cx="356" cy="196" r="58" fill="#6e2004"/><circle cx="350" cy="188" r="58" fill="#1a1a1c"/><circle cx="350" cy="188" r="48" fill="#fff"/>
+    <path d="M350 146v9M350 221v9M308 188h9M383 188h9" stroke="#1a1a1c" stroke-width="5"/>
+    <g stroke-linecap="round" stroke="#1a1a1c"><path id="hh" d="M350 188v-24" stroke-width="7"/><path id="mh" d="M350 188v-36" stroke-width="4"/></g><circle cx="350" cy="188" r="5" fill="#ff5e10"/>
+    <!-- 선반 -->
+    <g id="shelves"></g>
+    <!-- 전등 -->
+    <g fill="#1a1a1c"><path d="M848 0h4v140h-4z"/><path d="M806 176q4-40 44-40t44 40z"/></g><path d="M806 176h88l70 300H736z" fill="#ffd87a" opacity=".16"/><ellipse cx="850" cy="177" rx="26" ry="7" fill="#ffe9a8"/>
+    <!-- 카운터 -->
+    <path d="M0 500h1200v120H0z" fill="#7a2606"/><path d="M0 476h1200v30H0z" fill="#ffcfb4"/><path d="M0 500h1200v8H0z" fill="#d98a62"/>
+    <!-- 컵 -->
+    <path d="M640 478h130l30 12H640z" fill="#d98a62"/>
+    <path d="M592 318h112l-14 162h-84z" fill="url(#cup)"/><path d="M596 366h104l-6 68h-92z" fill="#ff5e10"/><path d="M684 366h16l-6 68h-14z" fill="#c43c00"/>
+    <path d="M584 302h128v18H584zM596 286h104l6 16H590z" fill="#1a1a1c"/><path d="M602 290h50v5h-51z" fill="#55555a"/>
+    <path d="M628 402l14 14 26-28" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- 봉투 -->
+    <path d="M770 480h150l34 12H770z" fill="#d98a62"/>
+    <path d="M762 268q0-44 38-44t38 44" fill="none" stroke="#a9693f" stroke-width="7"/>
+    <path d="M734 266h138v216H734z" fill="#e8b182"/><path d="M838 266h34v216h-34l12-108z" fill="#c78a59"/><path d="M734 266h138v12H734z" fill="#f6caa2"/>
+    <g fill="none" stroke="#1a1a1c" stroke-width="6" stroke-linecap="round"><path d="M782 338h40M782 366h40M782 394h26"/></g><path d="M756 332h13v13h-13zM756 360h13v13h-13zM756 388h13v13h-13z" fill="#ff5e10"/>
+  </svg>
+  <div class="shutter" aria-hidden="true"></div>
+  <div class="now" aria-live="polite"><span id="nowK"></span><b id="nowV"></b></div>
+</div>
+
+<section class="band" id="menu"><div class="in">
+  <h2>오늘은 뭘 담을까요?</h2>
+  <p class="lead">누르면 오늘의 주문서에 담기고, 한 번 더 누르면 빠져요. 시간은 주문서에서 바꿀 수 있어요.</p>
+  <div class="board" id="board"></div>
+</div></section>
+
+<section class="band" id="order"><div class="in cols">
+  <div>
+    <h2>오늘의 주문서</h2>
+    <div class="day"><button class="dark" id="prev" aria-label="이전 날">‹</button><strong id="date"></strong><button class="dark" id="next" aria-label="다음 날">›</button><button class="line" id="today">오늘</button></div>
+    <div class="pct" id="pct">0%</div>
+    <div class="bar"><div id="fill"></div></div>
+    <p id="left"></p>
+    <form id="add">
+      <label class="w">직접 주문하기<input id="fn" maxlength="60" placeholder="예: 도서관에서 과제하기" autocomplete="off" required></label>
+      <label>시작 시간<input id="ft" type="time" value="09:00" required></label>
+      <label>걸리는 시간(분)<input id="fm" type="number" min="1" max="1440" value="30" required></label>
+      <button class="dark w">주문서에 담기</button>
+    </form>
+  </div>
+  <div>
+    <div class="wrap"><div class="slip">
+      <h3>주문 내역</h3>
+      <ul id="list"></ul>
+      <p class="empty" id="empty">아직 담은 일과가 없어요.<br>메뉴판에서 고르거나 직접 주문해 보세요.</p>
+      <div class="sum"><span>합계</span><span id="sum"></span></div>
+    </div></div>
+    <div class="tools"><button class="line" id="copy">전날 일과 가져오기</button><button class="line" id="clear">모두 비우기</button></div>
+    <p class="hint" id="sample" hidden>처음 보이는 일과는 예시예요. 이름과 시간을 눌러 바로 고칠 수 있어요.</p>
+  </div>
+</div></section>
+
+<section class="band" id="close"><div class="in cols">
+  <div class="say"><h2 id="endT"></h2><p class="lead" id="endP"></p></div>
+  <div class="note"><label for="memo">오늘의 한마디</label><textarea id="memo" maxlength="1000" placeholder="오늘 하루는 어땠나요?"></textarea></div>
+</div></section>
+</main>
+<footer><div class="in">오늘 하루 일과. 기록은 지금 쓰는 브라우저에만 저장돼요.</div></footer>
+<div id="toast" role="status" hidden><span id="msg"></span><button id="undo">되돌리기</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const MENU=[
+ ['아침',[['일어나서 물 한 잔','07:00',5],['스트레칭','07:10',10],['아침 식사','07:30',30],['씻고 준비하기','08:00',30]]],
+ ['오전',[['오늘 할 일 정리','09:00',10],['집중해서 공부하기','09:30',90],['메일과 메시지 확인','11:00',20],['잠깐 쉬기','11:30',10]]],
+ ['점심',[['점심 식사','12:00',50],['가벼운 산책','12:50',20],['커피 한 잔','13:10',15],['짧은 낮잠','13:30',20]]],
+ ['오후',[['프로젝트 작업','14:00',120],['회의','16:00',60],['간식 시간','17:00',15],['하던 일 마무리','17:30',30]]],
+ ['저녁',[['저녁 식사','18:30',50],['운동','19:30',60],['장보기','20:30',40],['집 정리','21:00',20]]],
+ ['밤',[['책 읽기','21:30',30],['일기 쓰기','22:00',15],['내일 준비','22:20',15],['잠자리에 들기','23:00',10]]]
+];
+const p2=n=>String(n).padStart(2,'0');
+const key=d=>`haru:${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const mem={};
+const get=k=>{try{const v=localStorage.getItem(k);if(v)return JSON.parse(v)}catch(e){}return mem[k]?JSON.parse(mem[k]):null};
+const put=(k,v)=>{mem[k]=JSON.stringify(v);try{localStorage.setItem(k,mem[k])}catch(e){}};
+const shift=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const load=d=>get(key(d))||{tasks:[],memo:''};
+const dur=m=>[m>=60?Math.floor(m/60)+'시간':'',m%60||!m?m%60+'분':''].filter(Boolean).join(' ');
+const mk=(n,t,m,d=false)=>({id:Math.random().toString(36).slice(2),n,t,m,d});
+
+let day=shift(new Date(),0),realDay=key(day),timer;
+if(!get('haru:seen')){
+  if(!get(key(day)))put(key(day),{memo:'',sample:true,tasks:[[0,0],[0,2],[1,0],[1,1],[2,0],[3,0],[4,1],[5,1]].map(([a,b])=>mk(...MENU[a][1][b]))});
+  put('haru:seen',1);
+}
+let S=load(day);
+const save=()=>put(key(day),S);
+
+function toast(text,back){
+  $('msg').textContent=text;$('undo').hidden=!back;$('toast').hidden=false;
+  $('undo').onclick=()=>{back();$('toast').hidden=true};
+  clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,6000);
+}
+// 바꾸기 전 상태를 기억해 두었다가 그 날짜에 되돌린다
+function change(fn,text){
+  const k=key(day),old=JSON.stringify(S.tasks);
+  fn();save();draw();
+  toast(text,()=>{const v=get(k);v.tasks=JSON.parse(old);put(k,v);S=load(day);draw()});
+}
+function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+
+function row(x){
+  const upd=()=>{save();draw()};
+  const n=el('input',{className:'n',value:x.n,maxLength:60,ariaLabel:'일과 이름',onchange:e=>{x.n=e.target.value.trim()||x.n;upd()}});
+  const t=el('input',{className:'t',type:'time',value:x.t,ariaLabel:x.n+' 시작 시간',onblur:e=>{if(e.target.value&&e.target.value!==x.t){x.t=e.target.value;setTimeout(upd)}}});
+  const m=el('input',{type:'number',min:1,max:1440,value:x.m,ariaLabel:x.n+' 걸리는 시간(분)',onchange:e=>{x.m=Math.min(1440,Math.max(1,Math.round(+e.target.value)||x.m));upd()}});
+  const c=el('input',{type:'checkbox',id:'c'+x.id,checked:x.d,ariaLabel:x.n+' 완료',onchange:e=>{x.d=e.target.checked;upd();$('c'+x.id)?.focus()}});
+  const b=el('button',{textContent:'×',ariaLabel:x.n+' 삭제',onclick:()=>change(()=>S.tasks=S.tasks.filter(y=>y!==x),'일과를 뺐어요.')});
+  return el('li',{className:x.d?'done':'',id:'r'+x.id},c,n,t,el('span',{className:'mn'},m,'분'),b);
+}
+function draw(){
+  S.tasks.sort((a,b)=>a.t.localeCompare(b.t));
+  const T=S.tasks,done=T.filter(x=>x.d).length,pct=T.length?Math.round(done/T.length*100):0;
+  $('list').replaceChildren(...T.map(row));
+  $('empty').hidden=!!T.length;$('sample').hidden=!S.sample||!T.length;
+  $('date').textContent=day.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'});
+  $('pct').textContent=pct+'%';$('fill').style.width=pct+'%';
+  $('left').textContent=T.length?`${T.length}개 중 ${done}개를 마쳤어요.`:'담은 일과가 없어요.';
+  $('sum').textContent=dur(T.reduce((s,x)=>s+x.m,0));
+  if(document.activeElement!==$('memo'))$('memo').value=S.memo||'';
+  $('endT').textContent=!T.length?'아직 준비 중이에요':pct===100?'주문하신 하루 나왔습니다!':'아직 만드는 중이에요';
+  $('endP').textContent=!T.length?'일과를 담으면 하루가 시작돼요.':pct===100?'담은 일과를 모두 마쳤어요. 오늘도 수고했어요.':`${T.length-done}개 남았어요. 다 못 해도 괜찮으니 오늘을 짧게 적어 두세요.`;
+  $('board').querySelectorAll('button').forEach(b=>{const on=T.some(x=>x.n===b.dataset.n);b.classList.toggle('in-order',on);b.setAttribute('aria-pressed',on)});
+  tick();
+}
+$('board').append(...MENU.map(([h,items])=>el('div',{},el('h3',{textContent:h}),...items.map(([n,t,m])=>{
+  const b=el('button',{onclick:()=>{const has=S.tasks.some(x=>x.n===n);change(()=>{S.tasks=has?S.tasks.filter(x=>x.n!==n):[...S.tasks,mk(n,t,m)]},has?`${n}: 주문서에서 뺐어요.`:`${n}: ${t}에 담았어요.`)}},el('span',{textContent:n}),el('i',{}),el('span',{textContent:dur(m)}));
+  b.dataset.n=n;return b}))));
+
+const go=d=>{document.activeElement?.blur();day=d;S=load(day);draw()};
+$('prev').onclick=()=>go(shift(day,-1));$('next').onclick=()=>go(shift(day,1));$('today').onclick=()=>go(shift(new Date(),0));
+$('add').onsubmit=e=>{e.preventDefault();const n=$('fn').value.trim();if(!n)return;change(()=>S.tasks.push(mk(n,$('ft').value,+$('fm').value)),'주문서에 담았어요.');$('fn').value='';$('fn').focus()};
+$('copy').onclick=()=>{const P=load(shift(day,-1)).tasks.filter(x=>!S.tasks.some(y=>y.n===x.n&&y.t===x.t));P.length?change(()=>S.tasks.push(...P.map(x=>mk(x.n,x.t,x.m))),`전날 일과 ${P.length}개를 가져왔어요.`):toast('전날에서 가져올 일과가 없어요.')};
+$('clear').onclick=()=>S.tasks.length&&change(()=>S.tasks=[],'주문서를 비웠어요.');
+$('memo').oninput=e=>{S.memo=e.target.value;save()};
+
+// 시계, 창밖 하늘, 지금 할 일
+const SKY=[[0,'#0d1640','#27356e',1],[5,'#3a3f7d','#ff9e7a',1],[7,'#7cc7f2','#ffe2b8',0],[10,'#3fa9ee','#c4ebff',0],[16,'#5fb0e6','#ffe0a8',0],[18,'#5b4a92','#ff8a55',1],[20,'#0d1640','#27356e',1]];
+function tick(){
+  const d=new Date(),h=d.getHours()+d.getMinutes()/60,today=shift(d,0);
+  if(key(today)!==realDay){const was=realDay;realDay=key(today);if(key(day)===was)return go(today)}
+  const s=SKY.findLast(x=>h>=x[0]),night=h<6||h>=19,q=night?((h+5)%24)/11:(h-6)/13;
+  $('s1').setAttribute('stop-color',s[1]);$('s2').setAttribute('stop-color',s[2]);
+  $('sun').setAttribute('cx',470+q*260);$('sun').setAttribute('cy',270-Math.sin(q*Math.PI)*90);$('sun').setAttribute('fill',night?'#fff3cf':'#ffc93c');
+  $('far').setAttribute('fill',s[3]?'#4a4a86':'#8ccbd9');$('near').setAttribute('fill',s[3]?'#1c2147':'#3f7f9c');$('lit').style.display=s[3]?'':'none';
+  $('hh').setAttribute('transform',`rotate(${h*30} 350 188)`);$('mh').setAttribute('transform',`rotate(${d.getMinutes()*6} 350 188)`);
+  const T=load(today).tasks.sort((a,b)=>a.t.localeCompare(b.t)),n=h*60,at=x=>+x.t.slice(0,2)*60+ +x.t.slice(3);
+  const cur=T.find(x=>!x.d&&at(x)<=n+.01&&n<at(x)+x.m),nx=T.find(x=>!x.d&&at(x)>n),late=T.filter(x=>!x.d).length;
+  const set=(a,b)=>{if($('nowV').textContent!==b||$('nowK').textContent!==a){$('nowK').textContent=a;$('nowV').textContent=b}};
+  cur?set('지금 할 일',cur.n):nx?set(`다음 일과, ${nx.t}`,nx.n):!T.length?set('영업 준비 중','메뉴판에서 오늘 일과를 골라 보세요'):late?set('오늘 일정 시간이 끝났어요',`체크하지 않은 일과 ${late}개`):set('오늘 주문 완료','담은 일과를 모두 마쳤어요');
+  document.querySelectorAll('li.cur').forEach(e=>e.classList.remove('cur'));
+  if(cur&&key(day)===realDay)$('r'+cur.id)?.classList.add('cur');
+}
+$('shelves').innerHTML=[[30,210],[30,340],[960,210],[960,340]].map(([x,y],r)=>`<path d="M${x} ${y}h230v12H${x}z" fill="#ffcfb4"/><path d="M${x} ${y+12}h230v8H${x}z" fill="#6e2004"/>`+[0,1,2,3].map(i=>{const a=x+18+i*52,c=['#ff8a52','#fff','#1a1a1c','#ffd87a'][(i+r)%4];return (i+r)%3?`<path d="M${a} ${y-54}h38l-5 54h-28z" fill="${c}"/><path d="M${a-3} ${y-62}h44v9h-44z" fill="#ffe3d3"/>`:`<rect x="${a}" y="${y-70}" width="38" height="70" rx="6" fill="${c}"/><path d="M${a} ${y-46}h38v24h-38z" fill="#ffe3d3"/>`}).join('')).join('');
+draw();setInterval(tick,15000);
+}
+</script>
+</body>
+</html>
