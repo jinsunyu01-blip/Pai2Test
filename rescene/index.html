@@ -48,6 +48,9 @@ h1{font-size:clamp(40px,4vw,50px);line-height:1.05;white-space:nowrap}
 .members{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1vw,12px);padding:14px 0}
 .m{position:relative;display:block;width:100%;text-align:center;border-radius:20px;transition:transform .25s}
 .m img{display:block;width:100%;height:auto;aspect-ratio:248/900;object-fit:cover;border-radius:20px;box-shadow:0 0 0 4px #fff,0 14px 26px #a8327a55}
+.m img.swap{animation:swap .4s ease-out}
+@keyframes swap{from{opacity:.2;transform:scale(1.06)}}
+.m[data-shot="2"] .say{top:57%}
 .m .name{position:absolute;left:50%;bottom:-12px;translate:-50% 0;background:#fff;padding:7px 18px 5px;border-radius:20px;font-size:24px;white-space:nowrap;box-shadow:0 4px 0 var(--hot)}
 .m:hover{transform:translateY(-6px)}
 .m.on{z-index:3;transform:translateY(-10px) scale(1.03)}
@@ -133,7 +136,7 @@ footer p+p{margin-top:8px}
 <main>
 <section class="hero">
   <div class="top">
-    <div><h1>리센느홍보영상</h1><p>멤버를 누르면 유행어가 튀어나와요</p></div>
+    <div><h1>리센느홍보영상</h1><p>누를 때마다 유행어와 사진이 바뀌어요</p></div>
     <div class="crew" id="crew"></div>
     <button class="cheer jua" id="all">다 같이 외치기</button>
   </div>
@@ -175,7 +178,7 @@ footer p+p{margin-top:8px}
 
 <footer><div class="in">
   <p>팬이 만든 비공식 페이지입니다. 리센느와 소속사 더뮤즈엔터테인먼트가 운영하지 않아요.</p>
-  <p>사진: <a href="https://commons.wikimedia.org/wiki/File:RESCENE_at_Incheon_Airport,_12_August_2026.png" target="_blank" rel="noopener">RESCENE at Incheon Airport, 12 August 2026</a>, K-POPIT 케이팝잇, <a href="https://creativecommons.org/licenses/by/4.0/deed.ko" target="_blank" rel="noopener">CC BY 4.0</a>. 멤버별로 잘라서 사용했습니다. 응원봉, 꾸대표, 별이, 드래곤은 이 페이지를 위해 새로 만든 그림이며 공식 상품이나 게임 캐릭터가 아닙니다. 뮤직비디오는 RESCENE 공식 유튜브 채널의 영상입니다.</p>
+  <p>사진: <a href="https://commons.wikimedia.org/wiki/File:RESCENE_at_Incheon_Airport,_12_August_2026.png" target="_blank" rel="noopener">RESCENE at Incheon Airport, 12 August 2026</a>, <a href="https://commons.wikimedia.org/wiki/File:Rescene_airport.png" target="_blank" rel="noopener">Rescene airport</a>, 멤버별 사진(<a href="https://commons.wikimedia.org/wiki/File:Woni_of_RESCENE_at_Incheon_Airport,_12_August_2026.png" target="_blank" rel="noopener">원이</a>, <a href="https://commons.wikimedia.org/wiki/File:Minami_of_RESCENE_at_Incheon_Airport,_12_August_2026.png" target="_blank" rel="noopener">미나미</a>, <a href="https://commons.wikimedia.org/wiki/File:Liv_of_RESCENE_at_Incheon_Airport,_12_August_2026.png" target="_blank" rel="noopener">리브</a>, <a href="https://commons.wikimedia.org/wiki/File:Zena_of_RESCENE_at_Incheon_Airport,_12_August_2026.png" target="_blank" rel="noopener">제나</a>, <a href="https://commons.wikimedia.org/wiki/File:May_of_RESCENE_at_Incheon_Airport,_12_August_2026.png" target="_blank" rel="noopener">메이</a>), 모두 K-POPIT 케이팝잇, <a href="https://creativecommons.org/licenses/by/4.0/deed.ko" target="_blank" rel="noopener">CC BY 4.0</a>. 멤버별로 자르고 크기를 바꾸고 이어 붙여 사용했습니다. 응원봉, 꾸대표, 별이, 드래곤은 이 페이지를 위해 새로 만든 그림이며 공식 상품이나 게임 캐릭터가 아닙니다. 뮤직비디오는 RESCENE 공식 유튜브 채널의 영상입니다.</p>
 </div></footer>
 
 <script>
@@ -191,6 +194,8 @@ const MEMBERS=[
 // [제목, 발매, 공식 유튜브 영상 ID, 페이지 안 재생이 막힌 곡이면 1]
 const SONGS=[['LOVE ATTACK','2024','9XttLI0oH0I'],['With','2026','pey3E47eSc8'],['Pretty Girl','2026','qZlu2j2SiBA'],['Runaway','2026','rsZwrTNklos'],['Heart Drop','2025','ByX8EZq8500'],['Bloom','2025','MC6-82GRK5I'],['Deja Vu','2025','ZbO9PBdFRdc'],['Glow Up','2025','h0xUtrb_JBc',1],['Pinball','2024','B8JJ8RNM-60'],['YoYo','2024','uDYy2UyO1X4'],['UhUh','2024','zpSejlkSXLA',1]];
 // 이 페이지만의 드래곤: 이름, 몸 색, 배 색, 날개 색, 소품 (색은 사진 속 멤버의 옷과 소품에서 따옴)
+// 멤버 사진: 누를 때마다 전신 1 → 전신 2 → 포토 스트립 순서로 바뀐다
+const SHOTS=['','-2','-3'];
 const DRAGONS=[
   {of:'woni',name:'우이용',c:'#3d4f8f',b:'#ffffff',w:'#ffffff',x:'<path d="M20 34q30-30 60 0l-4 7q-26-24-52 0z" fill="#fff" stroke="#c9d3f5" stroke-width="1.5"/>'},
   {of:'minami',name:'야호용',c:'#e3c793',b:'#fff8ea',w:'#3a3340',x:'<path d="M82 50l12-7v20l-12-7z" fill="#d51f4b"/><use href="#flower" x="66" y="8" width="22" height="22" fill="#ff5fb8"/>'},
@@ -207,7 +212,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const sticks=[...document.querySelectorAll('.stick')];
 let offTimer,stickTimer;
 
-$('members').innerHTML=MEMBERS.map(m=>`<button class="m" id="${m.id}" aria-label="${m.name} 유행어 보기"><img src="images/${m.id}.jpg" width="248" height="900" alt="${m.name} 전신 사진"><span class="say" aria-hidden="true"></span><span class="name jua">${m.name}</span></button>`).join('');
+$('members').innerHTML=MEMBERS.map(m=>`<button class="m" id="${m.id}" aria-label="${m.name} 유행어 보기"><img src="images/${m.id}.jpg" width="248" height="900" alt="인천공항에서 찍은 ${m.name} 사진"><span class="say" aria-hidden="true"></span><span class="name jua">${m.name}</span></button>`).join('');
 $('crew').innerHTML=`<button class="boss" aria-label="꾸대표"><span class="tip jua">꾸미고, 꾸미고, 또 꾸몄다!</span>${BOSS}<span class="jua">꾸대표</span></button><button class="dog" aria-label="별이 부르기">${DOG}<span class="jua">별이</span></button>`+DRAGONS.map(d=>`<button class="dragon" data-of="${d.of}" aria-label="${d.name} 부르기">${dragon(d)}<span class="jua">${d.name}</span></button>`).join('');
 $('songs').innerHTML=SONGS.map(([t,y,,tab],i)=>`<li><button data-i="${i}" aria-pressed="false"><span class="jua">${t}</span><span>${tab?'유튜브에서 열기':y}</span></button></li>`).join('');
 
@@ -241,19 +246,23 @@ function petals(el){
 // 휴대폰에서는 누른 멤버를 화면 가운데로 옮긴다
 function center(el){
   const box=$('members');if(box.scrollWidth<=box.clientWidth+4)return;
-  const a=box.getBoundingClientRect(),c=el.getBoundingClientRect();
-  box.scrollBy({left:c.left+c.width/2-a.left-a.width/2,behavior:calm?'auto':'smooth'});
+  box.scrollTo({left:el.offsetLeft-box.offsetLeft-(box.clientWidth-el.offsetWidth)/2,behavior:calm?'auto':'smooth'});
 }
 function shout(m){
   const b=$(m.id);center(b);m.n=((m.n??-1)+1)%m.says.length;
   document.querySelectorAll('.m.on').forEach(e=>e.classList.remove('on'));
   b.classList.remove('on');void b.offsetWidth;
+  m.shot=((m.shot??0)+1)%SHOTS.length;b.dataset.shot=m.shot;
+  const img=b.querySelector('img');img.src=`images/${m.id}${SHOTS[m.shot]}.jpg`;
+  img.classList.remove('swap');void img.offsetWidth;img.classList.add('swap');
   b.querySelector('.say').textContent=m.says[m.n];b.classList.add('on');
   $('live').textContent=`${m.name}: ${m.says[m.n]}`;
   petals(b);lights(2200);
   clearTimeout(offTimer);offTimer=setTimeout(()=>document.querySelectorAll('.m.on').forEach(e=>e.classList.remove('on')),4500);
 }
 MEMBERS.forEach(m=>$(m.id).onclick=()=>shout(m));
+// 바뀔 사진을 미리 받아 두어 누르자마자 보이게 한다
+addEventListener('load',()=>MEMBERS.forEach(m=>SHOTS.slice(1).forEach(k=>{new Image().src=`images/${m.id}${k}.jpg`})));
 function hop(b,ms){b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');clearTimeout(b.t);b.t=setTimeout(()=>b.classList.remove('hop'),ms)}
 document.querySelector('.boss').onclick=e=>{hop(e.currentTarget,3000);petals(e.currentTarget);lights(2200)};
 document.querySelector('.dog').onclick=e=>{hop(e.currentTarget,1400);petals(e.currentTarget)};
